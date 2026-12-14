@@ -1,0 +1,15 @@
+{
+  "fixed": {
+    "file_version": "1.0.0.0"
+  },
+  "info": {
+    "0000": {
+      "ProductVersion": "1.0.0",
+      "CompanyName": "zt-tunnel-gui",
+      "FileDescription": "Minimalist Cloudflare Tunnel / Zero Trust Desktop GUI",
+      "LegalCopyright": "MIT License",
+      "ProductName": "ZT Tunnel GUI",
+      "Comments": "Single-file Windows GUI wrapper for cloudflared"
+    }
+  }
+}
