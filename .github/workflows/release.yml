@@ -1,0 +1,74 @@
+name: Build & Release Windows EXE
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows (amd64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Run Go unit tests
+        shell: pwsh
+        run: go test -v ./internal/...
+
+      - name: Build frontend
+        shell: pwsh
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build single-file Windows EXE
+        shell: pwsh
+        env:
+          GOOS: windows
+          GOARCH: amd64
+        run: |
+          New-Item -ItemType Directory -Force -Path "build/bin" | Out-Null
+          go build -tags "desktop,production" -ldflags "-w -s -H windowsgui" -o "build/bin/zt-tunnel-gui.exe" .
+          $hash = (Get-FileHash -Algorithm SHA256 "build/bin/zt-tunnel-gui.exe").Hash.ToLower()
+          "$hash  zt-tunnel-gui.exe" | Out-File -FilePath "build/bin/SHA256SUMS.txt" -Encoding ascii
+          Get-Item "build/bin/zt-tunnel-gui.exe", "build/bin/SHA256SUMS.txt" | Format-Table Name, Length
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zt-tunnel-gui-windows-amd64
+          path: |
+            build/bin/zt-tunnel-gui.exe
+            build/bin/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release create $tag `
+            "build/bin/zt-tunnel-gui.exe" `
+            "build/bin/SHA256SUMS.txt" `
+            --title "ZT Tunnel GUI $tag" `
+            --generate-notes
