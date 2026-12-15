@@ -1,5 +1,10 @@
 # ZT Tunnel GUI (`zt-tunnel-gui`)
 
+> [!IMPORTANT]
+> **项目已合并升级并归档**：本仓库已与 [`sb-tunnel-gui`](https://github.com/blankwz/sb-tunnel-gui) 融合升级为全新统一项目 👉 **[`blankwz/tunnel-gui`](https://github.com/blankwz/tunnel-gui)**。
+>
+> 新版 `tunnel-gui` 完整保留本项目的 Cloudflare Quick Tunnel / Zero Trust、`cloudflared` 自动下载与进程守卫能力，并新增自建 FRP (HTTPS/TCP) 支持、多端口节点可视化拓扑图/列表双视图切换、默认 HTTP/2 稳定性加固与 QUIC 超时自动降级。本仓库将保持归档只读状态，请前往新仓库使用与跟进更新。
+
 [![Go](https://img.shields.io/badge/Go-1.21%2B-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Wails](https://img.shields.io/badge/Wails-v2.9-DF0000)](https://wails.io/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
